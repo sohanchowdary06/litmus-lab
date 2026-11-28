@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Litmus Lab | Online pH Tester</title>
+<meta name="description" content="Read pH from a strip photo, convert pH and H+ concentration, and calculate the pH of any acid, base or salt.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Instrument+Serif&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f5f7f4;--ink:#0d2a2f;--mute:#556b6b;--card:#fff;--line:#dbe4e0;--brand:#0f6b5c;--brand-ink:#fff;--shadow:0 1px 2px rgba(13,42,47,.06),0 12px 32px -16px rgba(13,42,47,.25);color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#0a1a1d;--ink:#e8f1ee;--mute:#93a9a6;--card:#10262a;--line:#1f3a3f;--brand:#47c7a6;--brand-ink:#04201a;--shadow:none;color-scheme:dark}}
+*{box-sizing:border-box}
+html{scroll-padding-top:84px}
+@media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 1rem/1.6 "DM Sans",system-ui,sans-serif}
+h1,h2,h3{font-family:"Instrument Serif",Georgia,serif;font-weight:400;line-height:1.08;margin:0}
+a{color:inherit}
+.w{max-width:1080px;margin:0 auto;padding:0 20px}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
+/* header */
+header{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);padding-top:env(safe-area-inset-top,0)}
+header .w{display:flex;align-items:center;justify-content:space-between;height:64px}
+.logo{display:flex;align-items:center;gap:10px;font:1.5rem "Instrument Serif",Georgia,serif;text-decoration:none}
+.logo i{width:26px;height:26px;border-radius:50% 50% 50% 8px;background:conic-gradient(#ff3300,#ffcc00,#66bb44,#2277bb,#6a3d9a,#ff3300);transform:rotate(-45deg)}
+nav{display:flex;gap:22px}
+nav a{text-decoration:none;color:var(--mute);font-weight:500;font-size:.95rem}
+nav a:hover{color:var(--ink)}
+.bar{height:5px;background:linear-gradient(90deg,#ff0000,#ff9900,#e6e600,#66bb44,#2299aa,#2277bb,#5544aa,#4b2a7a)}
+/* hero */
+.hero{padding:56px 0 64px;background:radial-gradient(60% 80% at 88% 15%,color-mix(in srgb,#66bb44 20%,transparent),transparent),radial-gradient(50% 70% at 8% 95%,color-mix(in srgb,#ff9900 16%,transparent),transparent)}
+.hero .w{display:grid;grid-template-columns:1.1fr .9fr;gap:40px;align-items:center}
+.hero h1{font-size:clamp(2.6rem,6vw,4.4rem);letter-spacing:-.015em}
+.hero p{color:var(--mute);font-size:1.15rem;max-width:34ch;margin:18px 0 26px}
+.btn{display:inline-block;background:var(--brand);color:var(--brand-ink);border:1px solid var(--brand);padding:12px 22px;border-radius:999px;font-weight:700;text-decoration:none;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+.btn.sm{padding:9px 16px;font-size:.92rem}
+.demo{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:24px;box-shadow:var(--shadow);text-align:center}
+.demo svg{width:150px;height:auto}
+.liq{transition:fill .4s ease}
+.num{font:4.2rem/1 "Instrument Serif",Georgia,serif}
+.cap{color:var(--mute);min-height:1.6em}
+input[type=range]{width:100%;margin:14px 0 4px;accent-color:var(--brand)}
+.ticks{display:flex;justify-content:space-between;color:var(--mute);font-size:.8rem}
+/* sections */
+section{padding:64px 0}
+section.alt{background:var(--card);border-block:1px solid var(--line)}
+h2{font-size:clamp(2rem,4vw,2.8rem);margin-bottom:10px}
+.lead{color:var(--mute);max-width:56ch;margin:0 0 28px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+.tabs button{padding:10px 18px;border-radius:999px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-weight:500}
+.tabs button[aria-selected=true]{background:var(--brand);border-color:var(--brand);color:var(--brand-ink)}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:24px;box-shadow:var(--shadow)}
+section.alt .panel{background:var(--bg);box-shadow:none}
+.hidden,[hidden]{display:none!important}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:28px}
+.drop{display:block;border:2px dashed var(--line);border-radius:14px;padding:28px;text-align:center;cursor:pointer;color:var(--mute)}
+.drop:hover{border-color:var(--brand)}
+.drop input{display:none}
+canvas{max-width:100%;border-radius:12px;display:block;margin-top:14px;cursor:crosshair}
+.sw{width:56px;height:56px;border-radius:12px;border:1px solid var(--line);flex:none}
+.res{display:flex;gap:16px;align-items:center;margin-bottom:18px}
+.res b{font:3rem/1 "Instrument Serif",Georgia,serif;font-weight:400}
+.gauge{position:relative;height:14px;border-radius:7px;background:linear-gradient(90deg,#ff0000,#ff9900,#e6e600,#66bb44,#2299aa,#2277bb,#5544aa,#4b2a7a);margin:14px 0 6px}
+.gauge span{position:absolute;top:-5px;width:4px;height:24px;border-radius:2px;background:var(--ink);left:0;transition:left .3s}
+.note{color:var(--mute);font-size:.88rem;margin:14px 0 0}
+label{display:block;font-weight:500;margin:12px 0 6px}
+input[type=number],input[type=search],input[type=email],input[type=text],input[type=password],select{width:100%;padding:11px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);font-size:1rem}
+.kv{display:grid;grid-template-columns:1fr auto;gap:8px 16px;margin:0}
+.kv dt{color:var(--mute)}.kv dd{margin:0;font-weight:700;text-align:right}
+/* scale */
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}.step{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:24px;box-shadow:var(--shadow)}.step b{display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:var(--brand);color:var(--brand-ink);margin-bottom:14px}.step h3{font-size:1.6rem;margin-bottom:6px}.step p{margin:0;color:var(--mute)}
+.swatches{display:grid;grid-template-columns:repeat(15,1fr);gap:4px}.swatches button{height:96px;border:0;border-radius:10px;font-weight:700;color:#111;cursor:pointer;display:flex;align-items:flex-end;justify-content:center;padding-bottom:8px;transition:transform .15s}.swatches button:hover{transform:translateY(-4px)}
+.legend{display:flex;justify-content:space-between;color:var(--mute);font-size:.9rem;margin-top:10px}
+.foot{display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap;margin-bottom:20px}.foot p{max-width:36ch;margin:8px 0 0}.fl{display:flex;gap:18px}.fl a{text-decoration:none}
+@media (max-width:820px){.steps{grid-template-columns:1fr}.swatches{grid-template-columns:repeat(5,1fr)}.swatches button{height:64px}}
+.gate{position:fixed;inset:0;z-index:100;display:grid;place-items:center;padding:20px;background:color-mix(in srgb,var(--bg) 72%,transparent);backdrop-filter:blur(14px);overflow:auto}
+.gate.hidden{display:none}
+.gcard{width:100%;max-width:420px;background:var(--card);border:1px solid var(--line);border-radius:24px;padding:28px;box-shadow:var(--shadow)}
+.gcard h2{font-size:2rem;margin:16px 0 6px}.gcard .lead{margin-bottom:16px}.gcard .tabs{margin-bottom:8px}
+.err{color:#c0392b;min-height:1.4em;margin:8px 0;font-size:.92rem}
+.or{display:flex;align-items:center;gap:12px;color:var(--mute);margin:16px 0;font-size:.9rem}.or::before,.or::after{content:"";flex:1;height:1px;background:var(--line)}
+.acct{display:flex;align-items:center;gap:12px}.who{color:var(--mute);font-size:.92rem}
+@media (max-width:520px){.who{display:none}}
+/* learn */
+.cols{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.col{border-top:4px solid;padding-top:14px}
+.col h3{font-size:1.6rem;margin-bottom:6px}.col p{color:var(--mute);margin:0}
+details{border-bottom:1px solid var(--line);padding:16px 0}
+summary{cursor:pointer;font-weight:700;list-style:none}
+summary::after{content:"+";float:right;color:var(--mute)}
+details[open] summary::after{content:"\2212"}
+details p{color:var(--mute);margin:10px 0 0;max-width:70ch}
+footer{padding:36px 0 48px;color:var(--mute);font-size:.9rem;border-top:1px solid var(--line)}
+@media (max-width:820px){.hero .w,.two,.cols{grid-template-columns:1fr}nav{display:none}.hero{padding-top:32px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="w">
+    <a class="logo" href="#top"><i></i>Litmus Lab</a>
+    <nav>
+      <a href="#test">Test</a><a href="#how">How it works</a><a href="#scale">Colour scale</a><a href="#learn">Learn</a><a href="#faq">FAQ</a>
+    </nav>
+    <div class="acct"><span class="who" id="who"></span><button class="btn sm ghost" id="acc">Sign in</button></div>
+  </div>
+  <div class="bar"></div>
+</header>
+
+<main id="top">
+<div class="hero">
+  <div class="w">
+    <div>
+      <h1>Read pH from a photo in seconds.</h1>
+      <p>Upload a test strip, convert pH to ion concentration, or practise matching colours with virtual samples.</p>
+      <a class="btn" href="#test">Test a strip</a>
+      <a class="btn ghost" href="#how">How it works</a>
+    </div>
+    <div class="demo" aria-label="Interactive pH preview">
+      <svg viewBox="0 0 200 230" aria-hidden="true">
+        <defs><clipPath id="in"><path d="M46 24V190Q46 210 66 210H134Q154 210 154 190V24Z"/></clipPath></defs>
+        <rect class="liq" id="liq" x="40" y="80" width="120" height="140" clip-path="url(#in)" fill="#66bb44"/>
+        <path d="M46 24V190Q46 210 66 210H134Q154 210 154 190V24" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" opacity=".7"/>
+        <path d="M60 60V150" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".5"/>
+      </svg>
+      <div class="num" id="hnum">7.0</div>
+      <div class="cap" id="hcap">Neutral</div>
+      <input type="range" id="hr" min="0" max="14" step="0.1" value="7" aria-label="Preview pH">
+      <div class="ticks"><span>0 acidic</span><span>7</span><span>14 alkaline</span></div>
+    </div>
+  </div>
+</div>
+
+<section class="alt" id="test">
+  <div class="w">
+    <h2>pH testing tools</h2>
+    <p class="lead">Three tools for working with pH. Pick one.</p>
+    <div class="tabs" role="tablist">
+      <button role="tab" aria-selected="true" data-t="a">Strip analyser</button>
+      <button role="tab" aria-selected="false" data-t="b">Calculator</button>
+      <button role="tab" aria-selected="false" data-t="d">Search</button>
+    </div>
+
+    <div class="panel" id="a">
+      <div class="two">
+        <div>
+          <label class="drop"><input type="file" id="file" accept="image/*">Choose a photo of your test strip<br><small>Take it in daylight, strip wet, plain background</small></label>
+          <canvas id="cv" width="10" height="10" hidden></canvas>
+          <button class="btn sm ghost" id="rm" type="button" hidden style="margin-top:12px">Remove photo</button>
+        </div>
+        <div>
+          <div class="res"><div class="sw" id="sw"></div><div><b id="pv">–</b><div class="cap" id="pl">Tap the coloured pad on your photo.</div></div></div>
+          <div class="gauge"><span id="mk"></span></div>
+          <div class="ticks"><span>0</span><span>7</span><span>14</span></div>
+          <p class="note" id="use"></p>
+          <p class="note">Photo readings are estimates and vary with light and camera. Use a calibrated meter for lab, medical or safety decisions.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel hidden" id="b">
+      <div class="two">
+        <div>
+          <label for="cp">pH value</label><input type="number" id="cp" min="0" max="14" step="0.1" value="7">
+          <label for="ch">Hydrogen ion concentration [H⁺] in mol/L</label><input type="number" id="ch" step="any" placeholder="e.g. 0.0001">
+        </div>
+        <dl class="kv" id="out"></dl>
+      </div>
+    </div>
+
+    <div class="panel hidden" id="d">
+      <div class="two">
+        <div>
+          <label for="cs">Search chemicals, fruits, vegetables, soils, urine</label><input type="search" id="cs" placeholder="e.g. acetic, NaOH, mango, loam, dog urine" autocomplete="off">
+          <label for="cmp">Matching solutions</label><select id="cmp"></select>
+          <div id="cx" class="hidden"><label for="pk">pKa (acid) or pKb (base)</label><input type="number" id="pk" step="0.01" value="4.76"></div>
+          <div id="cwrap"><label for="cc">Concentration</label>
+          <div style="display:flex;gap:8px"><input type="number" id="cc" step="any" min="0" value="0.1"><select id="cu" style="width:auto"><option value="1">mol/L</option><option value="0.001">mmol/L</option><option value="1e-6">µmol/L</option></select></div></div>
+          <p class="note" id="cnote">Calculates pH for any acid, base or salt in water, including weak and polyprotic ones. Assumes an ideal dilute solution at 25 °C, so accuracy drops above about 1 mol/L.</p>
+        </div>
+        <div><div class="res"><div class="sw" id="ssw"></div><div><b id="spv">–</b><div class="cap" id="spl"></div></div></div><dl class="kv" id="sout"></dl></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="how">
+  <div class="w">
+    <h2>How strip testing works</h2>
+    <p class="lead">Three steps from test strip to result.</p>
+    <div class="steps">
+      <div class="step"><b>1</b><h3>Dip and wait</h3><p>Dip a test strip in your sample for the time printed on its pack, then lay it flat on a white surface.</p></div>
+      <div class="step"><b>2</b><h3>Photograph it</h3><p>Take a sharp photo in daylight, without flash, and upload it in the Strip analyser.</p></div>
+      <div class="step"><b>3</b><h3>Tap and read</h3><p>Tap the coloured pad. The tool matches the colour to the pH scale and shows your result.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="alt" id="scale">
+  <div class="w">
+    <h2>Colour scale</h2>
+    <p class="lead">Compare your strip to these colours. Select one to preview it in the beaker at the top of the page.</p>
+    <div class="swatches" id="sws"></div>
+    <div class="legend"><span>Acidic</span><span>Neutral</span><span>Alkaline</span></div>
+  </div>
+</section>
+
+<section id="learn">
+  <div class="w">
+    <h2>What pH tells you</h2>
+    <p class="lead">pH measures hydrogen ion activity on a logarithmic scale, so each step is a tenfold change.</p>
+    <div class="cols">
+      <div class="col" style="border-color:#ff6600"><h3>Acidic, 0 to 6.9</h3><p>Lemon juice, vinegar and coffee. Strong acids can corrode metal and burn skin.</p></div>
+      <div class="col" style="border-color:#66bb44"><h3>Neutral, about 7</h3><p>Pure water at 25 °C. Equal amounts of H⁺ and OH⁻ ions.</p></div>
+      <div class="col" style="border-color:#2277bb"><h3>Alkaline, 7.1 to 14</h3><p>Baking soda, soap and bleach. Strong bases feel slippery and can damage tissue.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="alt" id="faq">
+  <div class="w">
+    <h2>Questions</h2>
+    <details><summary>How accurate is the photo reading?</summary><p>It is a colour match against a reference scale, so expect roughly one pH unit of error. Lighting, camera white balance and strip brand all change the result. Compare against the colour chart printed on your strip pack for best results.</p></details>
+    <details><summary>Why is each pH step a factor of ten?</summary><p>pH equals the negative base-10 logarithm of the hydrogen ion concentration. A solution at pH 3 has ten times more H⁺ than one at pH 4.</p></details>
+    <details><summary>What pH should drinking water have?</summary><p>Many guidelines suggest 6.5 to 8.5 for drinking water. pH alone does not show whether water is safe, so test for contaminants too.</p></details>
+    <details><summary>Does my photo get uploaded?</summary><p>No. The image is read in your browser and never sent to a server.</p></details>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="w foot">
+    <div><a class="logo" href="#top"><i></i>Litmus Lab</a><p>Free online pH tools for students, hobbyists and anyone checking water, soil or food.</p></div>
+    <div class="fl"><a href="#test">Test</a><a href="#how">How it works</a><a href="#scale">Colour scale</a><a href="#faq">FAQ</a></div>
+  </div>
+  <div class="w">© 2026 Litmus Lab. Educational tool, not a substitute for professional laboratory measurement.</div>
+</footer>
+
+<div class="gate" id="gate" role="dialog" aria-modal="true" aria-labelledby="gt">
+  <div class="gcard">
+    <a class="logo" href="#top"><i></i>Litmus Lab</a>
+    <h2 id="gt">Welcome</h2>
+    <p class="lead">Sign in to your account, or continue as a guest to start testing right away.</p>
+    <div class="tabs" role="tablist"><button type="button" role="tab" id="gi" aria-selected="true">Sign in</button><button type="button" role="tab" id="gc" aria-selected="false">Create account</button></div>
+    <form id="gf">
+      <div id="gnw" class="hidden"><label for="gn">Name</label><input id="gn" type="text" autocomplete="name"></div>
+      <label for="ge">Email</label><input id="ge" type="email" required autocomplete="email">
+      <label for="gp">Password</label><input id="gp" type="password" required minlength="6" autocomplete="current-password">
+      <p class="err" id="gerr" aria-live="polite"></p>
+      <button class="btn" id="gb" type="submit" style="width:100%">Sign in</button>
+    </form>
+    <div class="or">or</div>
+    <button class="btn ghost" id="gg" type="button" style="width:100%">Continue as guest</button>
+    <p class="note">Accounts are saved on this device only.</p>
+  </div>
+</div>
+
+<script>
+var $=function(i){return document.getElementById(i)};
+var C=["#ff0000","#ff3300","#ff6600","#ff9900","#ffcc00","#e6e600","#b3d900","#66bb44","#33aa88","#2299aa","#2277bb","#3355bb","#5544aa","#6a3d9a","#4b2a7a"];
+var R=C.map(function(h){return [1,3,5].map(function(i){return parseInt(h.substr(i,2),16)})});
+function clamp(p){return Math.max(0,Math.min(14,p))}
+function col(p){p=clamp(p);var k=Math.min(13,Math.floor(p)),t=p-k;return "rgb("+[0,1,2].map(function(j){return Math.round(R[k][j]+(R[k+1][j]-R[k][j])*t)}).join(",")+")"}
+function cat(p){return p<3?"Strongly acidic":p<6.5?"Weakly acidic":p<=7.5?"Neutral":p<11?"Weakly alkaline":"Strongly alkaline"}
+
+/* hero beaker */
+function hero(p){
+  $("liq").style.fill=col(p);$("hnum").textContent=(+p).toFixed(1);
+  $("hcap").textContent=cat(p);$("hr").value=p;
+}
+$("hr").oninput=function(){hero(+this.value)};hero(7);
+
+/* tabs */
+document.querySelectorAll(".tabs button").forEach(function(b){b.onclick=function(){
+  document.querySelectorAll(".tabs button").forEach(function(x){x.setAttribute("aria-selected",x===b);$(x.dataset.t).classList.toggle("hidden",x!==b)});
+}});
+
+/* strip analyser */
+var HP=[[0,0],[12,1],[24,2],[36,3],[48,4],[60,5],[72,6],[105,7],[162,8],[187,9],[208,10],[225,11],[249,12],[270,13],[290,14]];
+function hue(c){var r=c[0]/255,g=c[1]/255,b=c[2]/255,mx=Math.max(r,g,b),mn=Math.min(r,g,b),dl=mx-mn,h=0;if(dl){h=mx===r?((g-b)/dl)%6:mx===g?(b-r)/dl+2:(r-g)/dl+4;h*=60;if(h<0)h+=360}return h}
+/* maps the hue of a colour onto the pH scale; d = degrees outside the scale (magenta/pink are not on it) */
+function estimate(c){
+  var h=hue(c);
+  if(h>290){var up=h-290,dn=360-h;return up<dn?{d:up,ph:14}:{d:dn,ph:0}}
+  for(var k=0;k<14;k++){if(h>=HP[k][0]&&h<=HP[k+1][0]){return {d:0,ph:k+(h-HP[k][0])/(HP[k+1][0]-HP[k][0])}}}
+  return {d:0,ph:0};
+}
+var USE=["Strong acid range. Handle with gloves and eye protection.","Acidic range, typical of fruit juices and rain water.","Close to neutral, typical of drinking water (guideline 6.5 to 8.5).","Alkaline range, typical of soaps and baking soda.","Strong alkaline range. Handle with gloves and eye protection."];
+var cv=$("cv"),cx=cv.getContext("2d",{willReadFrequently:true});
+$("file").onchange=function(e){
+  var f=e.target.files[0];if(!f)return;clearRes();cv.hidden=true;$("rm").hidden=false;if(f.type&&f.type.indexOf("image/")!==0){bad("That file is not an image. Upload a JPG or PNG photo of your pH paper.");return}var im=new Image();
+  im.onerror=function(){cv.hidden=true;bad("This image could not be opened. Use a JPG or PNG photo (iPhone HEIC photos may need converting).");URL.revokeObjectURL(im.src)};
+  im.onload=function(){var s=Math.min(1,640/im.width);cv.width=im.width*s;cv.height=im.height*s;cx.drawImage(im,0,0,cv.width,cv.height);try{checkImg()}catch(e){okImg=true;$("pl").textContent="Tap the middle of the coloured pad."}cv.hidden=false;$("rm").hidden=false;URL.revokeObjectURL(im.src)};
+  im.src=URL.createObjectURL(f);
+};
+var okImg=false;
+function hsv(c){var r=c[0]/255,g=c[1]/255,b=c[2]/255,mx=Math.max(r,g,b),mn=Math.min(r,g,b);return {s:mx?(mx-mn)/mx:0,v:mx}}
+/* bad(): show a clear "no reading" message instead of a pH value */
+function bad(m,rgb){
+  $("sw").style.background=rgb?"rgb("+rgb+")":"";$("pv").textContent="No pH found";$("pl").textContent=m;
+  $("mk").style.display="none";$("use").textContent="";
+}
+/* whole-image check: reject screenshots/graphics and images with no indicator colours */
+function checkImg(){
+  var w=cv.width,h=cv.height,d=cx.getImageData(0,0,w,h).data,tot=0,flat=0,x,y,k,uq={};
+  for(y=1;y<h-1;y+=4)for(x=1;x<w-1;x+=4){
+    var i=(y*w+x)*4,same=true,j=[i+4,i+w*4,i+w*4+4];
+    for(k=0;k<3;k++){if(d[j[k]]!==d[i]||d[j[k]+1]!==d[i+1]||d[j[k]+2]!==d[i+2]){same=false;break}}
+    tot++;if(same)flat++;uq[d[i]+","+d[i+1]+","+d[i+2]]=1;
+  }
+  var fl=flat/tot,nu=Object.keys(uq).length;
+  if(fl>.75||(fl>.5&&nu<1200)){okImg=false;bad("This looks like a screenshot or digital graphic, not a photo of a pH paper. Upload a photo of a wet test strip.");return}
+  /* look for flat, saturated patches (pH pads) on the scale */
+  var B=8,cells=0,pad=0,xx,yy;
+  for(y=0;y+B<=h;y+=B)for(x=0;x+B<=w;x+=B){
+    var sm=[0,0,0],sq=0;
+    for(yy=0;yy<B;yy++)for(xx=0;xx<B;xx++){var o=((y+yy)*w+x+xx)*4;for(k=0;k<3;k++){sm[k]+=d[o+k];sq+=d[o+k]*d[o+k]}}
+    var m=sm.map(function(v){return v/(B*B)}),sd=Math.sqrt(Math.max(0,sq/(B*B*3)-(m[0]*m[0]+m[1]*m[1]+m[2]*m[2])/3)),q=hsv(m);
+    cells++;if(sd<=14&&q.s>=.35&&q.v>=.35&&estimate(m).d<=15)pad++;
+  }
+  var pf=pad/cells;
+  if(pf<.0015){okImg=false;bad("This does not look like a pH paper photo. No pH-paper colours were found. Upload a clear, close-up photo of a wet test strip in daylight.");return}
+  if(pf>.5){okImg=false;bad("This does not look like a pH paper photo. It is mostly one colour. Upload a close-up of the strip on a plain background.");return}
+  okImg=true;$("pl").textContent="Tap the middle of the coloured pad.";
+}
+cv.onclick=function(ev){
+  if(!okImg)return;
+  var r=cv.getBoundingClientRect(),x=Math.floor((ev.clientX-r.left)*cv.width/r.width),y=Math.floor((ev.clientY-r.top)*cv.height/r.height);
+  var sx=Math.max(0,Math.min(x-4,cv.width-9)),sy=Math.max(0,Math.min(y-4,cv.height-9));
+  var d=cx.getImageData(sx,sy,9,9).data,t=[0,0,0],n=d.length/4,i,k;
+  for(i=0;i<d.length;i+=4)for(k=0;k<3;k++)t[k]+=d[i+k];
+  var rgb=t.map(function(v){return Math.round(v/n)}),sd=0;
+  for(i=0;i<d.length;i+=4)for(k=0;k<3;k++)sd+=Math.pow(d[i+k]-rgb[k],2);
+  sd=Math.sqrt(sd/(n*3));
+  var q=hsv(rgb),e=estimate(rgb),p=e.ph;
+  var why=sd>25?"That spot is not a single flat colour. Tap the middle of the coloured pad, away from edges and text.":
+    q.v<.25?"That spot is too dark to read. Tap the coloured pad.":
+    q.s<.2?"That spot is white or grey, so it is not an indicator colour. Tap the coloured pad.":
+    e.d>15?"That colour is not on the pH scale (pink and magenta shades are not pH colours).":"";
+  if(why){bad(why,rgb);return}
+  $("sw").style.background="rgb("+rgb+")";$("pv").textContent="pH "+p.toFixed(1);
+  $("pl").textContent=cat(p)+(q.s>=.5?", good colour match":", approximate match (pale colour)");
+  $("mk").style.display="";$("mk").style.left="calc("+(p/14*100)+"% - 2px)";
+  $("use").textContent=USE[p<3?0:p<6.5?1:p<=7.5?2:p<11?3:4];hero(p);
+};
+
+function clearRes(){
+  $("sw").style.background="";$("pv").textContent="–";$("pl").textContent="Tap the coloured pad on your photo.";
+  $("mk").style.display="none";$("use").textContent="";okImg=false;
+}
+$("rm").onclick=function(){
+  cx.clearRect(0,0,cv.width,cv.height);cv.width=10;cv.height=10;cv.hidden=true;$("rm").hidden=true;
+  $("file").value="";clearRes();
+};
+
+/* calculator */
+function calc(p){
+  var o=[["pH",p.toFixed(2)],["pOH",(14-p).toFixed(2)],["[H⁺] mol/L",Math.pow(10,-p).toExponential(2)],["[OH⁻] mol/L",Math.pow(10,-(14-p)).toExponential(2)],["Type",cat(p)]];
+  $("out").innerHTML=o.map(function(r){return "<dt>"+r[0]+"</dt><dd>"+r[1]+"</dd>"}).join("");
+}
+$("cp").oninput=function(){var p=parseFloat(this.value);if(isNaN(p))return;p=clamp(p);$("ch").value=Math.pow(10,-p).toExponential(3);calc(p);hero(p)};
+$("ch").oninput=function(){var h=parseFloat(this.value);if(!(h>0))return;var p=clamp(-Math.log10(h));$("cp").value=p.toFixed(2);calc(p);hero(p)};
+calc(7);
+
+/* any-solution calculator: [name, acid dissociation constants, protons already lost, free OH per unit] */
+var P3=[7.5e-3,6.2e-8,4.8e-13],CIT=[7.4e-4,1.7e-5,4e-7],CO=[4.3e-7,4.7e-11],NH=[5.6e-10];
+var CN=document.getElementById("cnote")?document.getElementById("cnote").textContent:"";
+var G=[
+["Strong acids",[["Hydrochloric acid, HCl",[1e7],0],["Hydrobromic acid, HBr",[1e7],0],["Nitric acid, HNO3",[1e7],0],["Perchloric acid, HClO4",[1e7],0],["Sulfuric acid, H2SO4",[1e3,.012],0]]],
+["Weak acids",[["Acetic acid (vinegar)",[1.8e-5],0],["Formic acid",[1.8e-4],0],["Lactic acid",[1.4e-4],0],["Citric acid",CIT,0],["Carbonic acid",CO,0],["Phosphoric acid",P3,0],["Hydrofluoric acid",[6.8e-4],0],["Benzoic acid",[6.3e-5],0],["Ascorbic acid (vitamin C)",[8e-5,1.6e-12],0],["Oxalic acid",[5.6e-2,5.4e-5],0],["Boric acid",[5.8e-10],0],["Hypochlorous acid",[3e-8],0]]],
+["Strong bases",[["Sodium hydroxide, NaOH",[],0,1],["Potassium hydroxide, KOH",[],0,1],["Lithium hydroxide, LiOH",[],0,1],["Calcium hydroxide, Ca(OH)2",[],0,2],["Barium hydroxide, Ba(OH)2",[],0,2]]],
+["Weak bases",[["Ammonia, NH3",NH,1],["Methylamine",[2.3e-11],1],["Pyridine",[5.9e-6],1],["Aniline",[2.5e-5],1]]],
+["Salts",[["Sodium chloride, NaCl",[],0],["Sodium acetate",[1.8e-5],1],["Ammonium chloride",NH,0],["Sodium bicarbonate",CO,1],["Sodium carbonate",CO,2],["Monosodium phosphate",P3,1],["Disodium phosphate",P3,2],["Trisodium phosphate",P3,3],["Sodium fluoride",[6.8e-4],1],["Sodium benzoate",[6.3e-5],1],["Trisodium citrate",CIT,3]]],
+["Other",[["Pure water",[],0],["Custom acid (enter pKa)","A"],["Custom base (enter pKb)","B"]]]
+];
+/* pH guide: typical ranges (they vary with variety, ripeness, region, diet and season) */
+var REF={
+"Fruits":"Lemon|2.0|2.6;Lime|2.0|2.8;Pomegranate|2.9|3.2;Grapes|2.9|3.8;Strawberry|3.0|3.9;Grapefruit|3.0|3.8;Kiwi|3.1|3.9;Pineapple|3.2|4.0;Orange|3.3|4.2;Apple|3.3|4.0;Peach|3.3|4.1;Guava|3.3|4.0;Mango (ripe)|3.4|4.8;Pear|3.5|4.6;Tomato|4.2|4.9;Coconut water|4.2|6.0;Banana|4.5|5.2;Fig|4.6|5.0;Watermelon|5.2|5.6;Papaya|5.2|6.0;Avocado|6.3|6.6",
+"Vegetables":"Bell pepper|4.7|5.2;Pumpkin|4.8|5.2;Beetroot|4.9|5.5;Green beans|5.0|6.0;Cucumber|5.1|5.7;Cabbage|5.2|6.8;Onion|5.3|5.8;Garlic|5.3|6.3;Sweet potato|5.3|5.6;Potato|5.4|5.9;Brinjal (eggplant)|5.5|6.0;Spinach|5.5|6.8;Cauliflower|5.6|6.0;Celery|5.7|6.0;Lettuce|5.8|6.2;Peas|5.8|6.4;Carrot|5.9|6.4;Sweet corn|6.0|7.5;Asparagus|6.0|6.7;Broccoli|6.3|6.8",
+"Soil":"Peat soil|3.5|5.0;Forest (podzol) soil|4.0|5.5;Laterite soil|5.0|6.2;Red soil|5.5|6.8;Sandy soil|5.5|7.0;Loamy soil|6.0|7.0;Silty soil|6.0|7.0;Clay soil|6.0|7.5;Alluvial soil|6.5|8.4;Black cotton soil (regur)|7.2|8.5;Desert soil|7.5|8.5;Chalky (calcareous) soil|7.5|8.5;Saline-alkaline soil|8.5|10.0",
+"Urine":"Human adult urine|4.5|8.0;Human newborn urine|5.0|7.0;Dog urine|5.5|7.5;Cat urine|6.0|7.5;Horse urine|7.0|9.0;Cow urine|7.4|8.4;Goat and sheep urine|7.5|8.5;Rabbit urine|8.0|8.5"
+};
+var RN={
+"Fruits":"Typical ranges for ripe fruit. Unripe fruit is more acidic.",
+"Vegetables":"Typical ranges for fresh, raw vegetables. Most are weakly acidic.",
+"Soil":"Measured in a soil and water mixture. Soil pH changes with rain, fertiliser and crops, and most crops grow best between 6.0 and 7.5.",
+"Urine":"Human adult urine|4.5|8.0;Human newborn urine|5.0|7.0;Dog urine|5.5|7.5;Cat urine|6.0|7.5;Horse urine|7.0|9.0;Cow urine|7.4|8.4;Goat and sheep urine|7.5|8.5;Rabbit urine|8.0|8.5"
+};
+Object.keys(REF).forEach(function(k){G.splice(G.length-1,0,[k,REF[k].split(";").map(function(x){x=x.split("|");return [x[0],"R",+x[1],+x[2]]})])});
+var F=[];G.forEach(function(g){g[1].forEach(function(e){e.g=g[0];F.push(e)})});
+function fill(t){
+  var sel=$("cmp"),last="",og;sel.innerHTML="";
+  F.forEach(function(e,i){
+    if(t&&(e[0]+" "+e.g).toLowerCase().indexOf(t)<0)return;
+    if(e.g!==last){og=document.createElement("optgroup");og.label=e.g;sel.appendChild(og);last=e.g}
+    var o=document.createElement("option");o.value=i;o.textContent=e[0];og.appendChild(o);
+  });
+  if(!sel.options.length){var n=document.createElement("option");n.value="";n.textContent="No match";sel.appendChild(n)}
+}
+fill("");F.forEach(function(e,i){if(e[0]==="Acetic acid (vinegar)")$("cmp").value=i});
+$("cs").oninput=function(){fill(this.value.trim().toLowerCase());runSol(1)};
+/* charge balance: h - Kw/h + c*(d - avgLost) + c*oh = 0, solved by bisection on log10(h) */
+function solve(ks,d,oh,c){
+  function f(h){var t=1,D=1,n=0;for(var i=0;i<ks.length;i++){t*=ks[i]/h;D+=t;n+=(i+1)*t}
+    return h-1e-14/h+c*(d-(ks.length?n/D:0))+c*oh}
+  var lo=-15,hi=2;for(var k=0;k<200;k++){var m=(lo+hi)/2;if(f(Math.pow(10,m))>0)hi=m;else lo=m}
+  return -(lo+hi)/2;
+}
+function runSol(u){
+  if($("cmp").value===""){$("spv").textContent="–";$("spl").textContent="No chemical matches your search.";$("sout").innerHTML="";return}
+  var e=F[+$("cmp").value],ks=e[1],d=e[2],oh=e[3]||0,cu=ks==="A"||ks==="B",pk=parseFloat($("pk").value);
+  $("cx").classList.toggle("hidden",!cu);
+  if(e[1]==="R"){
+    var lo=e[2],hi=e[3],mid=(lo+hi)/2;
+    $("cwrap").hidden=true;$("cx").classList.add("hidden");$("cnote").textContent=RN[e.g];
+    $("ssw").style.background="linear-gradient(90deg,"+col(lo)+","+col(hi)+")";
+    $("spv").textContent=lo.toFixed(1)+" – "+hi.toFixed(1);
+    $("spl").textContent="Typical pH range, "+cat(mid).toLowerCase()+" on average";
+    $("sout").innerHTML=[["Typical average",mid.toFixed(1)],["Lowest",lo.toFixed(1)],["Highest",hi.toFixed(1)],["Type",cat(mid)]].map(function(r){return "<dt>"+r[0]+"</dt><dd>"+r[1]+"</dd>"}).join("");
+    if(u)hero(mid);return;
+  }
+  $("cwrap").hidden=false;$("cnote").textContent=CN;
+  if(ks==="A"){ks=[Math.pow(10,-pk)];d=0}else if(ks==="B"){ks=[Math.pow(10,pk-14)];d=1}
+  var c=parseFloat($("cc").value)*$("cu").value;
+  if(!(c>=0)||(cu&&isNaN(pk))){$("spv").textContent="–";$("spl").textContent="Enter a valid concentration.";$("sout").innerHTML="";return}
+  var p=solve(ks,d,oh,c),w=cat(p);
+  if(p<0||p>14)w+=", beyond the usual 0 to 14 scale";
+  if(e[0].indexOf("Ca(OH)")>=0&&c>0.025)w+=". Above its solubility (about 0.02 mol/L)";
+  $("ssw").style.background=col(p);$("spv").textContent="pH "+p.toFixed(2);$("spl").textContent=w;
+  var o=[["pOH",(14-p).toFixed(2)],["[H⁺] mol/L",Math.pow(10,-p).toExponential(2)],["[OH⁻] mol/L",Math.pow(10,p-14).toExponential(2)]];
+  $("sout").innerHTML=o.map(function(r){return "<dt>"+r[0]+"</dt><dd>"+r[1]+"</dd>"}).join("");
+  if(u)hero(clamp(p));
+}
+["cmp","pk","cc","cu"].forEach(function(id){$(id).oninput=$(id).onchange=function(){runSol(1)}});
+runSol(0);
+
+/* colour scale */
+for(var i=0;i<=14;i++){(function(i){var b=document.createElement("button");b.textContent=i;b.style.background=C[i];if(i>10)b.style.color="#fff";b.setAttribute("aria-label","Preview pH "+i);b.onclick=function(){hero(i);window.scrollTo({top:0,behavior:"smooth"})};$("sws").appendChild(b)})(i)}
+/* sign in / guest */
+var gate=$("gate"),mode="in",UK="litmus_users",SK="litmus_session";
+function ld(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}}
+function sv(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+function hash(t){
+  if(!(window.crypto&&crypto.subtle))return Promise.resolve(btoa(unescape(encodeURIComponent(t))));
+  return crypto.subtle.digest("SHA-256",new TextEncoder().encode(t)).then(function(b){return Array.from(new Uint8Array(b)).map(function(x){return ("0"+x.toString(16)).slice(-2)}).join("")});
+}
+function who(u){$("who").textContent=u?"Hi, "+u.name:"Guest";$("acc").textContent=u?"Sign out":"Sign in"}
+function openGate(){gate.classList.remove("hidden");document.body.style.overflow="hidden";$("ge").focus()}
+function closeGate(){gate.classList.add("hidden");document.body.style.overflow="";$("gp").value=""}
+function setMode(m){
+  mode=m;$("gi").setAttribute("aria-selected",m==="in");$("gc").setAttribute("aria-selected",m==="up");
+  $("gnw").classList.toggle("hidden",m==="in");$("gb").textContent=m==="in"?"Sign in":"Create account";
+  $("gp").autocomplete=m==="in"?"current-password":"new-password";$("gerr").textContent="";
+}
+$("gi").onclick=function(){setMode("in")};$("gc").onclick=function(){setMode("up")};
+$("gf").onsubmit=function(e){
+  e.preventDefault();
+  var em=$("ge").value.trim().toLowerCase(),us=ld(UK)||{};
+  hash($("gp").value).then(function(h){
+    if(mode==="up"){
+      if(us[em]){$("gerr").textContent="An account with this email already exists. Sign in instead.";return}
+      us[em]={name:$("gn").value.trim()||em.split("@")[0],h:h};sv(UK,us);
+    }else if(!us[em]||us[em].h!==h){$("gerr").textContent="Email or password is incorrect.";return}
+    var u={name:us[em].name,email:em};sv(SK,u);who(u);closeGate();
+  });
+};
+$("gg").onclick=function(){who(null);closeGate()};
+$("acc").onclick=function(){try{localStorage.removeItem(SK)}catch(e){}who(null);setMode("in");openGate()};
+var cu=ld(SK);if(cu){who(cu);closeGate()}else{who(null);openGate()}
+</script>
+</body>
+</html>
